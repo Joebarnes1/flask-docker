@@ -2,37 +2,62 @@
 
 A Flask application for collecting expert profiles from public webpages, browsing the saved directory, and attaching YouTube video details to an expert profile.
 
-## Requirements
+## Architecture
 
-- Python 3.10 or later
-- A network connection to fetch public expert pages
+- `app.py` provides the Flask routes and SQLite persistence.
+- `templates/` and `static/` contain the server-rendered interface.
+- `requests` and BeautifulSoup fetch and parse public profile pages.
+- SQLite stores records in `instance/experts.sqlite3`.
+- Gunicorn serves the application in the container; the container runs as a non-root user.
 
-## Run locally
+The collector accepts public HTTP/HTTPS webpages, limits downloaded pages to 5 MB, and allows a maximum of 100 experts per collection. It recognizes Schema.org `Person` JSON-LD and common expert/person/team profile cards. Extraction results should be reviewed before relying on them.
+
+## Configuration and data
+
+- `PORT` controls the local Flask development server port.
+- `DATABASE_PATH` can override the default SQLite database path.
+- `SECRET_KEY` should be provided through the deployment platform's secret manager when hosted. Do not commit credentials or `.env` files.
+- The local `instance/` database is excluded from Git and Docker build contexts.
+
+For persistent container data, mount a volume at `/app/instance`.
+
+## Run locally without Docker
+
+Requirements: Python 3.10 or later.
 
 ```bash
-cd space-market-explorer
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in a browser. The app binds to localhost by default; set `PORT` to change the port.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000).
 
-## Data and configuration
+## Build and run the container
 
-Records are stored in SQLite at `instance/experts.sqlite3`. Set `DATABASE_PATH` to choose another database file. The database is created automatically and persists between restarts.
+```bash
+docker build -t flask-docker .
+docker run --name expert-list \
+  -p 5000:5000 \
+  -v expert-list-data:/app/instance \
+  flask-docker
+```
 
-The collector accepts public HTTP/HTTPS webpages, limits downloaded pages to 5 MB, and allows a maximum of 100 experts per collection. It recognizes Schema.org `Person` JSON-LD and common expert/person/team profile cards. Webpage layouts vary, so extraction results should be reviewed before relying on them.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Stop the container with `docker stop expert-list`.
 
-Use **Keep existing and add these** to append records, or **Replace with this collection** to swap the saved list after a successful extraction. Failed requests and pages with no experts leave existing data unchanged.
+## GitHub Actions and container image
 
-Each expert profile includes a YouTube search link and fields for a selected video URL, description, and optional transcript. Video metadata is pasted in manually; the application does not download videos or transcripts.
+The `Container CI` workflow runs on GitHub-hosted Ubuntu runners for pull requests and pushes to `main`. It builds the image, starts the container, and checks that `/` returns a successful HTTP response. A successful push to `main` publishes the tested image to GitHub Container Registry:
 
-The app is intended for a local, trusted user. Before hosting it on a shared or public network, decide on the hosting environment, access controls, and database location, and set a strong `SECRET_KEY` environment variable.
+```text
+ghcr.io/joebarnes1/flask-docker:latest
+```
+
+The image includes an OCI source label linking it to this repository. Because the repository is public, the package is intended to inherit public repository access.
 
 ## Tests
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
