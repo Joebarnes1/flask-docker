@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ expert.name }}{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('index') }}">← Back to directory</a>
+  <section class="profile-hero">
+    <div class="avatar avatar-large" aria-hidden="true">{{ expert.name[:1]|upper }}</div>
+    <div>
+      <p class="eyebrow">EXPERT PROFILE</p>
+      <h1>{{ expert.name }}</h1>
+      <p class="profile-role">{{ expert.role or "Role not listed" }}{% if expert.organisation %}<span aria-hidden="true"> · </span>{{ expert.organisation }}{% endif %}</p>
+    </div>
+  </section>
+
+  <section class="panel details-panel" aria-labelledby="details-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">FROM THE SOURCE</p>
+        <h2 id="details-heading">Profile details</h2>
+      </div>
+    </div>
+    <dl class="detail-list">
+      <div><dt>Full name</dt><dd>{{ expert.name }}</dd></div>
+      <div><dt>Role</dt><dd>{{ expert.role or "Not listed" }}</dd></div>
+      <div><dt>Organisation</dt><dd>{{ expert.organisation or "Not listed" }}</dd></div>
+      <div><dt>Source page</dt><dd><a href="{{ expert.source_link }}" target="_blank" rel="noopener noreferrer">{{ expert.source_link }}</a></dd></div>
+    </dl>
+  </section>
+
+  <section class="panel video-panel" aria-labelledby="video-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">VIDEO NOTES</p>
+        <h2 id="video-heading">YouTube information</h2>
+      </div>
+      <a class="button button-secondary" href="{{ youtube_search_url }}" target="_blank" rel="noopener noreferrer">Find them on YouTube <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="field-hint video-hint">Search YouTube, choose a relevant video, then paste its details below.</p>
+    <form action="{{ url_for('save_youtube', expert_id=expert.id) }}" method="post" class="youtube-form">
+      <label for="youtube_url">YouTube video URL <span class="optional">Optional</span></label>
+      <input id="youtube_url" name="youtube_url" type="url" placeholder="https://youtu.be/..." value="{{ expert.youtube_url }}" autocomplete="url">
+      <label for="youtube_description">Video description <span class="optional">Optional</span></label>
+      <textarea id="youtube_description" name="youtube_description" rows="3" placeholder="Add a short description of the video">{{ expert.youtube_description }}</textarea>
+      <label for="youtube_transcript">Transcript <span class="optional">Optional</span></label>
+      <textarea id="youtube_transcript" name="youtube_transcript" rows="6" placeholder="Paste a transcript if one is available and permitted">{{ expert.youtube_transcript }}</textarea>
+      <button class="button button-primary" type="submit">Save video details <span aria-hidden="true">→</span></button>
+    </form>
+  </section>
+{% endblock %}

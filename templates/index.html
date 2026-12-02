@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Expert directory{% endblock %}
+{% block content %}
+  <section class="intro">
+    <p class="eyebrow">COLLECT · ORGANISE · EXPLORE</p>
+    <h1>Find the people behind the ideas.</h1>
+    <p class="intro-copy">Collect expert profiles from a public webpage, then keep their details together in one place.</p>
+  </section>
+
+  <section class="panel collect-panel" aria-labelledby="collect-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">NEW COLLECTION</p>
+        <h2 id="collect-heading">Collect experts</h2>
+      </div>
+      <span class="step-badge" aria-hidden="true">01</span>
+    </div>
+    <form action="{{ url_for('search') }}" method="post" class="collect-form">
+      <label for="url">Public webpage URL</label>
+      <input id="url" name="url" type="url" placeholder="https://example.org/our-experts" required autocomplete="url">
+      <p class="field-hint">Use a public page that lists people and their professional details.</p>
+      <div class="form-row">
+        <div class="limit-field">
+          <label for="limit">Maximum experts</label>
+          <input id="limit" name="limit" type="number" min="1" max="{{ max_experts }}" value="5" required>
+        </div>
+        <fieldset class="mode-field">
+          <legend>Saved records</legend>
+          <label class="radio-option"><input type="radio" name="mode" value="retain" checked> Keep existing and add these</label>
+          <label class="radio-option"><input type="radio" name="mode" value="replace"> Replace with this collection</label>
+        </fieldset>
+      </div>
+      <button class="button button-primary" type="submit">Collect experts <span aria-hidden="true">→</span></button>
+    </form>
+  </section>
+
+  <section class="results-section" aria-labelledby="results-heading">
+    <div class="results-heading">
+      <div>
+        <p class="eyebrow">YOUR DIRECTORY</p>
+        <h2 id="results-heading">Saved experts <span class="count">{{ experts|length }}</span></h2>
+      </div>
+    </div>
+    {% if experts %}
+      <div class="expert-list">
+        {% for expert in experts %}
+          <article class="expert-card">
+            <div class="avatar" aria-hidden="true">{{ expert.name[:1]|upper }}</div>
+            <div class="expert-summary">
+              <h3>{{ expert.name }}</h3>
+              <p class="expert-role">{{ expert.role or "Role not listed" }}</p>
+              <p class="expert-org">{{ expert.organisation or "Organisation not listed" }}</p>
+            </div>
+            <a class="button button-secondary profile-link" href="{{ url_for('profile', expert_id=expert.id) }}">View profile <span aria-hidden="true">↗</span></a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">✳</span>
+        <h3>Your directory starts here</h3>
+        <p>Collect experts from a public webpage. Their profiles will appear here and stay saved between visits.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
